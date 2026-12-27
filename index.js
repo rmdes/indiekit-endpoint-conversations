@@ -43,7 +43,7 @@ export default class ConversationsEndpoint {
 
   /**
    * Protected routes (require authentication)
-   * Admin dashboard only
+   * Admin dashboard and ingestion
    */
   get routes() {
     router.get("/", conversationsController.dashboard);
@@ -51,12 +51,16 @@ export default class ConversationsEndpoint {
     // Manual poll trigger (admin only)
     router.post("/poll", conversationsController.triggerPoll);
 
+    // Add an interaction, with a session or an access token. What is
+    // sent is published, so this can't be public
+    router.post("/ingest", conversationsController.ingest);
+
     return router;
   }
 
   /**
    * Public routes (no authentication required)
-   * JF2 API + ingest endpoint + status
+   * JF2 API + status
    */
   get routesPublic() {
     const publicRouter = express.Router();
@@ -66,9 +70,6 @@ export default class ConversationsEndpoint {
 
     // Connection status (for health checks)
     publicRouter.get("/api/status", conversationsController.apiStatus);
-
-    // Webmention ingestion (called by Bridgy or external services)
-    publicRouter.post("/ingest", conversationsController.ingest);
 
     return publicRouter;
   }

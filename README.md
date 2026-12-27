@@ -7,7 +7,7 @@ Conversation aggregation endpoint for [Indiekit](https://getindiekit.com/). Poll
 - **Multi-platform polling** — Mastodon, Bluesky, and native ActivityPub (via Fedify)
 - **JF2 API** — serves likes, reposts, and replies in webmention-compatible format
 - **Owner reply threading** — enriches API responses with the site owner's replies from the `posts` collection, with threading metadata
-- **Webmention ingestion** — accepts incoming webmentions from Bridgy or external services
+- **Ingestion** — accepts interactions from your own scripts and tools, with an access token
 - **Admin dashboard** — connection status, polling stats, platform health
 - **Syndication URL matching** — resolves canonical post URLs from syndicated copies
 
@@ -123,9 +123,24 @@ The frontend uses `parent_url` to thread the owner's reply under the correct par
 
 Returns connection health and platform status.
 
-### POST /conversations/ingest
+### POST /conversations/ingest (authenticated)
 
-Accepts incoming webmentions. Body: `{ source, target }`.
+Adds an interaction from your own scripts and tools. Needs an Indiekit access token with the `create` scope:
+
+```sh
+curl https://indiekit.example/conversations/ingest \
+  -H "Authorization: Bearer $TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source": "https://jane.example/1",
+    "target": "https://website.example/notes/1",
+    "wm-property": "in-reply-to",
+    "author": { "name": "Jane Doe", "url": "https://jane.example" },
+    "content": { "text": "Great post!" }
+  }'
+```
+
+`source` and `target` are required. Services that send ordinary webmentions, such as Bridgy, can't send a token: receive those with [webmention.io](https://webmention.io).
 
 ### POST /conversations/poll (authenticated)
 
