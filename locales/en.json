@@ -15,7 +15,7 @@
       "activitypubTitle": "ActivityPub",
       "activitypubHint": "Auto-enabled when the ActivityPub endpoint receives interactions",
       "webhookTitle": "Webhook / Ingest",
-      "webhookHint": "External services can POST webmentions to the ingest endpoint",
+      "webhookHint": "Your own tools can POST interactions here, with an Indiekit access token",
       "stats": "Statistics",
       "totalItems": "Total items",
       "replies": "Replies",
