@@ -1,6 +1,6 @@
 # @rmdes/indiekit-endpoint-conversations
 
-Conversation aggregation endpoint for [Indiekit](https://getindiekit.com/). Polls Mastodon, Bluesky, and ActivityPub notifications, stores interactions in MongoDB, and serves them as a JF2-compatible API — including threaded owner replies.
+Conversation aggregation endpoint for [Indiekit](https://getindiekit.com/). Polls Mastodon, Bluesky, and ActivityPub notifications, stores interactions in Indiekit’s database, and serves them as a JF2-compatible API — including threaded owner replies.
 
 ## Features
 
@@ -30,18 +30,43 @@ export default {
 };
 ```
 
-## Environment Variables
+## Accounts
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `MASTODON_ACCESS_TOKEN` | For Mastodon | Mastodon API access token |
-| `MASTODON_URL` or `MASTODON_INSTANCE` | For Mastodon | Mastodon instance URL |
-| `BLUESKY_IDENTIFIER` or `BLUESKY_HANDLE` | For Bluesky | Bluesky account identifier |
-| `BLUESKY_PASSWORD` | For Bluesky | Bluesky app password |
-| `AUTHOR_NAME` | Optional | Owner display name (falls back to site hostname) |
-| `AUTHOR_AVATAR` | Optional | Owner avatar URL |
+If you use the [Mastodon](https://getindiekit.com/plugins/syndicators/mastodon) or [Bluesky](https://getindiekit.com/plugins/syndicators/bluesky) syndicator, there is nothing to set: interactions are collected from the account it posts to.
 
-ActivityPub polling is auto-detected when `@rmdes/indiekit-endpoint-activitypub` is installed.
+To use another account, or if your posts reach these networks some other way, give the account in the plugin’s options:
+
+```javascript
+new ConversationsEndpoint({
+  mastodon: {
+    url: "https://mastodon.example",
+    accessToken: process.env.MASTODON_ACCESS_TOKEN,
+    user: "jane",
+  },
+  bluesky: {
+    handle: "jane.example",
+    password: process.env.BLUESKY_PASSWORD,
+  },
+});
+```
+
+The Mastodon access token needs the `read:notifications` and `read:statuses` scopes.
+
+Interactions are matched to a post by the addresses in its `syndication` property, so those with a copy Indiekit doesn’t know about are ignored. Replies further down a thread belong to the nearest post it knows.
+
+Mastodon and ActivityPub replies that aren’t public (for followers only, or direct messages) are never published. For ActivityPub, this needs version 4.1.0-beta.10 or later of [`@rmdes/indiekit-endpoint-activitypub`](https://github.com/rmdes/indiekit-endpoint-activitypub). That plugin is optional: if you have it, what it receives is collected too, and needs no Mastodon account.
+
+### Environment variables
+
+These come after the plugin’s options, and before the syndicators:
+
+| Variable | Description |
+|----------|-------------|
+| `MASTODON_URL` or `MASTODON_INSTANCE`, and `MASTODON_ACCESS_TOKEN` | Mastodon server and access token |
+| `MASTODON_USER` | Mastodon username, to recognise your own replies |
+| `BLUESKY_IDENTIFIER` or `BLUESKY_HANDLE`, and `BLUESKY_PASSWORD` | Bluesky handle and app password |
+| `AUTHOR_NAME` | Owner display name (falls back to site hostname) |
+| `AUTHOR_AVATAR` | Owner avatar URL |
 
 ## API
 
@@ -55,7 +80,7 @@ Returns interactions for a target URL in JF2 feed format. Compatible with the we
 |-------|------|-------------|
 | `target` | string | Target URL to fetch interactions for |
 | `wm-property` | string | Filter by type: `like-of`, `repost-of`, `in-reply-to` |
-| `per-page` | number | Results per page (default: 50, max: 100) |
+| `per-page` | number | Results per page (default: 50, max: 10000) |
 | `page` | number | Page number (default: 0) |
 
 **Response:**
@@ -150,7 +175,7 @@ Triggers an immediate poll of all configured platforms.
 
 ```
 Mastodon API ──┐
-Bluesky API  ──┼──> Scheduler ──> conversation_items (MongoDB)
+Bluesky API  ──┼──> Scheduler ──> conversation_items
 ActivityPub  ──┘                         │
                                          v
                GET /api/mentions ──> JF2 response
@@ -167,7 +192,7 @@ ActivityPub  ──┘                         │
 
 ### Dependencies
 
-- **`@rmdes/indiekit-endpoint-activitypub`** — Optional. When installed, the scheduler also polls native ActivityPub interactions from the `ap_interactions` collection.
+- **`@rmdes/indiekit-endpoint-activitypub`** — Optional. When installed, the scheduler also polls native ActivityPub interactions from the `ap_activities` collection.
 - **`indiekit-eleventy-theme`** — The theme's `webmentions.js` consumes the `/api/mentions` endpoint and threads owner replies using the `is_owner` and `parent_url` fields.
 - **`@rmdes/indiekit-endpoint-comments`** — Handles native comment replies (not platform interactions). Owner replies to native comments go through the comments API, not this plugin.
 

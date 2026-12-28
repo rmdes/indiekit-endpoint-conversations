@@ -1,6 +1,6 @@
 {
   "name": "@rmdes/indiekit-endpoint-conversations",
-  "version": "2.4.5",
+  "version": "2.5.0",
   "description": "Conversation aggregation endpoint for Indiekit. Backend enrichment service that polls Mastodon/Bluesky notifications and serves JF2-compatible data for the interactions page.",
   "keywords": [
     "indiekit",
@@ -48,5 +48,8 @@
   },
   "scripts": {
     "test": "NODE_ENV=test node --test"
+  },
+  "devDependencies": {
+    "mongodb-memory-server": "^11.6.0"
   }
 }
