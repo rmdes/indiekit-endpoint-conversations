@@ -95,6 +95,10 @@ export default class ConversationsEndpoint {
 
     Indiekit.addEndpoint(this);
 
+    // Indiekit sets this at each request, but background work can start before
+    // the first one
+    Indiekit.config.application.collections = Indiekit.collections;
+
     // For access by controllers. Syndicators may be added after this plug-in,
     // so look for accounts when they are needed
     Indiekit.config.application.conversations = {
