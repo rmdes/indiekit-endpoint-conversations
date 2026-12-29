@@ -129,6 +129,17 @@ describe("Identity", () => {
 });
 
 describe("Responses", () => {
+  it("Counts a link to a heading as a link to the post, once", async () => {
+    const url = "https://jane.example/links";
+    await add("webmentions",
+      webmention("mention-of", "https://jane.example", { sourceUrl: url, wmTarget: `${note}/#one` }),
+      webmention("mention-of", "https://jane.example", { sourceUrl: url, wmTarget: `${note}/#two` }));
+    for (const target of [note, `${note}/`, undefined]) {
+      const children = await responses({ target });
+      assert.deepEqual(children.map((child) => child["wm-target"]), [note]);
+    }
+  });
+
   it("Has what either plug-in has, newest first", async () => {
     await add("conversation_items", item("reply", jane));
     await add("webmentions", webmention("in-reply-to", "https://blog.example"));
