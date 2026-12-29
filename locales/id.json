@@ -30,6 +30,17 @@
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "Sembunyikan",
+      "show": "Tampilkan",
+      "block": "Blokir orang ini",
+      "unblock": "Buka blokir",
+      "blocked": "Diblokir",
+      "quarantined": "Dikarantina",
+      "blockedPeople": "Orang yang diblokir",
+      "older": "Lebih lama",
+      "newer": "Lebih baru"
     }
   }
 }

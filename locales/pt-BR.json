@@ -30,6 +30,17 @@
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "block": "Bloquear pessoa",
+      "unblock": "Desbloquear",
+      "blocked": "Bloqueado",
+      "quarantined": "Em quarentena",
+      "blockedPeople": "Pessoas bloqueadas",
+      "older": "Mais antigos",
+      "newer": "Mais recentes"
     }
   }
 }

@@ -30,6 +30,17 @@
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "Sakrij",
+      "show": "Prikaži",
+      "block": "Blokiraj osobu",
+      "unblock": "Odblokiraj",
+      "blocked": "Blokirano",
+      "quarantined": "U karantinu",
+      "blockedPeople": "Blokirane osobe",
+      "older": "Starije",
+      "newer": "Novije"
     }
   }
 }

@@ -6,7 +6,7 @@
       "connected": "Conectado",
       "disconnected": "No configurado",
       "ready": "Listo",
-      "lastPoll": "\u00daltimo sondeo",
+      "lastPoll": "Último sondeo",
       "lastError": "Error",
       "itemsCollected": "elementos recopilados",
       "itemsReceived": "elementos recibidos",
@@ -16,20 +16,31 @@
       "activitypubHint": "Se activa automáticamente cuando el endpoint de ActivityPub recibe interacciones",
       "webhookTitle": "Webhook / Ingesta",
       "webhookHint": "Los servicios externos pueden enviar webmentions al punto de ingesta",
-      "stats": "Estad\u00edsticas",
+      "stats": "Estadísticas",
       "totalItems": "Total de elementos",
       "replies": "Respuestas",
       "likes": "Me gusta",
       "reposts": "Republicaciones",
       "pollNow": "Sondear ahora",
       "recentActivity": "Actividad reciente",
-      "empty": "A\u00fan no hay interacciones. Configure las credenciales de la plataforma o env\u00ede webmentions al punto de ingesta."
+      "empty": "Aún no hay interacciones. Configure las credenciales de la plataforma o envíe webmentions al punto de ingesta."
     },
     "source": {
       "webmention": "Webmention",
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "block": "Bloquear persona",
+      "unblock": "Desbloquear",
+      "blocked": "Bloqueado",
+      "quarantined": "En cuarentena",
+      "blockedPeople": "Personas bloqueadas",
+      "older": "Anteriores",
+      "newer": "Más recientes"
     }
   }
 }
