@@ -30,6 +30,17 @@
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "隐藏",
+      "show": "显示",
+      "block": "屏蔽此人",
+      "unblock": "取消屏蔽",
+      "blocked": "已屏蔽",
+      "quarantined": "隔离中",
+      "blockedPeople": "已屏蔽的人",
+      "older": "较早",
+      "newer": "较新"
     }
   }
 }

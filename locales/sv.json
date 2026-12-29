@@ -30,6 +30,17 @@
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "Dölj",
+      "show": "Visa",
+      "block": "Blockera person",
+      "unblock": "Avblockera",
+      "blocked": "Blockerad",
+      "quarantined": "I karantän",
+      "blockedPeople": "Blockerade personer",
+      "older": "Äldre",
+      "newer": "Nyare"
     }
   }
 }

@@ -197,6 +197,9 @@
         {% if item.canonical_url %}
           &rarr; {{ item.canonical_url | replace("https://", "") | truncate(40) }}
         {% endif %}
+        {% if item.text %}
+          <span style="display: block; overflow: hidden; text-overflow: ellipsis">{{ item.text | truncate(140) }}</span>
+        {% endif %}
       </span>
 
       {% if item.received_at %}
@@ -204,11 +207,50 @@
         {{ item.received_at | date("PP") }}
       </time>
       {% endif %}
+
+      <div style="display: flex; gap: 0.25rem; flex-shrink: 0">
+        {% if item.moderated == "blocked" or item.moderated == "quarantined" %}
+        <span class="badge" style="font-size: 0.75em">{{ __("conversations.moderation." + item.moderated) }}</span>
+        {% else %}
+        <form method="post" action="{{ baseUrl }}/hide">
+          <input type="hidden" name="canonical_url" value="{{ item.canonical_url }}">
+          <input type="hidden" name="platform_id" value="{{ item.platform_id }}">
+          <input type="hidden" name="hidden" value="{{ "" if item.moderated else "true" }}">
+          <button type="submit" class="button button--small button--secondary">{{ __("conversations.moderation.show") if item.moderated else __("conversations.moderation.hide") }}</button>
+        </form>
+        {% if item.author and item.author.url %}
+        <form method="post" action="{{ baseUrl }}/block">
+          <input type="hidden" name="url" value="{{ item.author.url }}">
+          <button type="submit" class="button button--small button--secondary" title="{{ item.author.url }}">{{ __("conversations.moderation.block") }}</button>
+        </form>
+        {% endif %}
+        {% endif %}
+      </div>
     </li>
     {% endfor %}
   </ul>
+  <p style="display: flex; gap: 1rem">
+    {% if newer is defined %}<a href="{{ baseUrl }}?page={{ newer }}">{{ __("conversations.moderation.newer") }}</a>{% endif %}
+    {% if older is defined %}<a href="{{ baseUrl }}?page={{ older }}">{{ __("conversations.moderation.older") }}</a>{% endif %}
+  </p>
   {% else %}
   <p>{{ __("conversations.dashboard.empty") }}</p>
+  {% endif %}
+
+  {# People who are blocked, here or in webmention-io #}
+  {% if blockedAuthors and blockedAuthors.length > 0 %}
+  <h2>{{ __("conversations.moderation.blockedPeople") }}</h2>
+  <ul style="list-style: none; padding: 0">
+    {% for author in blockedAuthors %}
+    <li style="display: flex; gap: 0.75rem; padding: 0.5rem 0; border-bottom: 1px solid var(--color-border, #e5e7eb); align-items: center">
+      <span style="flex: 1; min-width: 0; overflow-wrap: anywhere">{{ author.url }}</span>
+      <form method="post" action="{{ baseUrl }}/unblock">
+        <input type="hidden" name="url" value="{{ author.url }}">
+        <button type="submit" class="button button--small button--secondary">{{ __("conversations.moderation.unblock") }}</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
   {% endif %}
 </div>
 {% endblock %}

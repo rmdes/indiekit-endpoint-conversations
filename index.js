@@ -13,6 +13,8 @@ const defaults = {
   granaryUrl: "https://granary.io",
 };
 
+const WEBMENTION_IO = "@rmdes/indiekit-endpoint-webmention-io";
+
 const router = express.Router();
 
 export default class ConversationsEndpoint {
@@ -23,6 +25,8 @@ export default class ConversationsEndpoint {
    * @param {string} [options.mountPath] - Path to mount endpoint
    * @param {object} [options.mastodon] - Mastodon account (`url`, `accessToken`, `user`)
    * @param {object} [options.bluesky] - Bluesky account (`handle`, `password`, `serviceUrl`)
+   * @param {(url: string) => string} [options.canonicalUrl] - Gets the current
+   *   address of a post, given one it had before
    * @param {number} [options.pollInterval] - Polling interval in ms (default 300000)
    * @param {boolean} [options.useGranary] - Use Granary REST API for format conversion
    * @param {string} [options.granaryUrl] - Custom Granary instance URL
@@ -54,6 +58,11 @@ export default class ConversationsEndpoint {
     // Manual poll trigger (admin only)
     router.post("/poll", conversationsController.triggerPoll);
 
+    // Moderation (admin only)
+    router.post("/hide", conversationsController.hide);
+    router.post("/block", conversationsController.block);
+    router.post("/unblock", conversationsController.unblock);
+
     // Add an interaction, with a session or an access token. What is
     // sent is published, so this can't be public
     router.post("/ingest", conversationsController.ingest);
@@ -67,6 +76,9 @@ export default class ConversationsEndpoint {
    */
   get routesPublic() {
     const publicRouter = express.Router();
+
+    // Every response, merged with those of webmention-io, and moderated
+    publicRouter.get("/api/responses", conversationsController.apiResponses);
 
     // JF2-compatible mentions API (matches webmention-io format)
     publicRouter.get("/api/mentions", conversationsController.apiMentions);
@@ -92,6 +104,15 @@ export default class ConversationsEndpoint {
     ]);
     Indiekit.addCollection("conversation_state");
     Indiekit.addCollection("nodeinfo_cache");
+    // Shared with webmention-io, which adds them itself
+    if (!Indiekit.config.plugins?.includes(WEBMENTION_IO)) {
+      Indiekit.addCollection("webmentionBlocklist", [
+        { key: { domain: 1 }, unique: true },
+      ]);
+      Indiekit.addCollection("webmentionBlockedAuthors", [
+        { key: { url: 1 }, unique: true },
+      ]);
+    }
 
     Indiekit.addEndpoint(this);
 

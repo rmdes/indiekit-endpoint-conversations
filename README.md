@@ -5,10 +5,11 @@ Conversation aggregation endpoint for [Indiekit](https://getindiekit.com/). Poll
 ## Features
 
 - **Multi-platform polling** — Mastodon, Bluesky, and native ActivityPub (via Fedify)
+- **One address for every response** — merged with the webmentions of [`@rmdes/indiekit-endpoint-webmention-io`](https://github.com/rmdes/indiekit-endpoint-webmention-io), each shown once, without what you moderated
 - **JF2 API** — serves likes, reposts, and replies in webmention-compatible format
 - **Owner reply threading** — enriches API responses with the site owner's replies from the `posts` collection, with threading metadata
 - **Ingestion** — accepts interactions from your own scripts and tools, with an access token
-- **Admin dashboard** — connection status, polling stats, platform health
+- **Admin dashboard** — connection status, polling stats, platform health, and moderation
 - **Syndication URL matching** — resolves canonical post URLs from syndicated copies
 
 ## Installation
@@ -68,11 +69,47 @@ These come after the plugin’s options, and before the syndicators:
 | `AUTHOR_NAME` | Owner display name (falls back to site hostname) |
 | `AUTHOR_AVATAR` | Owner avatar URL |
 
+## Moderation
+
+On the ‘Conversations’ page you can hide a single interaction, or block a person. Both can be undone.
+
+With [`@rmdes/indiekit-endpoint-webmention-io`](https://github.com/rmdes/indiekit-endpoint-webmention-io), moderation is shared:
+
+- People and domains blocked there are hidden here, and people blocked here are hidden there.
+- Hiding a webmention also hides its copy in conversations, and the other way round.
+- A domain in quarantine keeps what it sent before; what it sends later is hidden until you decide.
+- What came from a domain removed for privacy is deleted, and nothing from it is stored again.
+
+A person is recognised by each address of their account, such as `mastodon.example/@jane` and `mastodon.example/users/jane`. To block a domain, use the blocklist of that plugin.
+
 ## API
+
+### GET /conversations/api/responses
+
+Every response to your site, for a theme that wants to read one address. It has what this plugin collects and, if it is installed, what `@rmdes/indiekit-endpoint-webmention-io` stores:
+
+- Each response once, however many ways it arrived. A like or repost is the same if the person and the post are. A reply is the same only if it is the same reply: someone can write several.
+- Nothing that was moderated.
+- Your own replies, with the response they answer in `parent_url`. Copies of them that come back from elsewhere are left out.
+
+Parameters and format are those of `/conversations/api/mentions` below, with these differences: `total` counts all responses found, the `url` of a like or repost is that of the person, and `platform` is given for each.
+
+```js
+const response = await fetch("https://indiekit.example/conversations/api/responses?per-page=10000");
+const { children } = await response.json();
+```
+
+If posts had other addresses before, give a function that turns an old address into the current one, so that responses to both are found together:
+
+```js
+new ConversationsEndpoint({
+  canonicalUrl: (url) => url.replace("/blog/", "/articles/"),
+});
+```
 
 ### GET /conversations/api/mentions
 
-Returns interactions for a target URL in JF2 feed format. Compatible with the webmention.io API shape used by `@chrisburnell/eleventy-cache-webmentions`.
+Returns what this plugin collects for a target URL, without what was moderated, in JF2 feed format. Compatible with the webmention.io API shape used by `@chrisburnell/eleventy-cache-webmentions`.
 
 **Parameters:**
 
@@ -142,7 +179,7 @@ When the API returns replies (`wm-property: "in-reply-to"`), it checks the Indie
 | `is_owner` | boolean | Always `true` for owner replies |
 | `parent_url` | string | The URL of the interaction this reply responds to |
 
-The frontend uses `parent_url` to thread the owner's reply under the correct parent interaction. See [`indiekit-eleventy-theme`](https://github.com/rmdes/indiekit-eleventy-theme) for the client-side threading implementation.
+A theme can use `parent_url` to thread the owner's reply under the correct parent interaction. See [`indiekit-eleventy-theme`](https://github.com/rmdes/indiekit-eleventy-theme) for the client-side threading implementation.
 
 ### GET /conversations/api/status
 

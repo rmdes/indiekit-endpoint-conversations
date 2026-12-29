@@ -2,11 +2,11 @@
   "conversations": {
     "title": "Conversas",
     "dashboard": {
-      "connections": "Conex\u00f5es",
+      "connections": "Conexões",
       "connected": "Conectado",
-      "disconnected": "N\u00e3o configurado",
+      "disconnected": "Não configurado",
       "ready": "Pronto",
-      "lastPoll": "\u00daltima consulta",
+      "lastPoll": "Última consulta",
       "lastError": "Erro",
       "itemsCollected": "itens coletados",
       "itemsReceived": "itens recebidos",
@@ -15,21 +15,32 @@
       "activitypubTitle": "ActivityPub",
       "activitypubHint": "Ativado automaticamente quando o endpoint ActivityPub recebe interações",
       "webhookTitle": "Webhook / Ingesta",
-      "webhookHint": "Servi\u00e7os externos podem enviar webmentions para o endpoint de ingesta",
-      "stats": "Estat\u00edsticas",
+      "webhookHint": "Serviços externos podem enviar webmentions para o endpoint de ingesta",
+      "stats": "Estatísticas",
       "totalItems": "Total de itens",
       "replies": "Respostas",
       "likes": "Curtidas",
       "reposts": "Republicações",
       "pollNow": "Consultar agora",
       "recentActivity": "Atividade recente",
-      "empty": "Nenhuma intera\u00e7\u00e3o ainda. Configure as credenciais da plataforma ou envie webmentions para o endpoint de ingesta."
+      "empty": "Nenhuma interação ainda. Configure as credenciais da plataforma ou envie webmentions para o endpoint de ingesta."
     },
     "source": {
       "webmention": "Webmention",
       "mastodon": "Mastodon",
       "bluesky": "Bluesky",
       "activitypub": "ActivityPub"
+    },
+    "moderation": {
+      "hide": "Ocultar",
+      "show": "Mostrar",
+      "block": "Bloquear pessoa",
+      "unblock": "Desbloquear",
+      "blocked": "Bloqueado",
+      "quarantined": "Em quarentena",
+      "blockedPeople": "Pessoas bloqueadas",
+      "older": "Mais antigos",
+      "newer": "Mais recentes"
     }
   }
 }
